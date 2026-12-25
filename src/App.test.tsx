@@ -12,7 +12,12 @@ const sample: SiteContent = {
   photoAlt: 'Ada and Grace laughing',
   events: [
     { label: 'Picnic', date: 'June 1, 2030' },
-    { label: 'Dinner', date: 'June 2, 2030', location: 'The Old Mill' },
+    {
+      label: 'Dinner',
+      date: 'June 2, 2030',
+      location: 'The Old Mill',
+      pin: { lat: 51.5, lng: -0.1, mapUrl: 'https://example.com/mill' },
+    },
   ],
   note: 'Bring a sweater.',
   rsvp: { label: 'Reply', url: 'https://example.com/form' },
@@ -21,9 +26,14 @@ const sample: SiteContent = {
     intro: 'Three inns we like.',
     linkLabel: 'Show map',
     hotels: [
-      { name: 'The Fox', area: 'Old Town', note: 'Fancy and close.', mapUrl: 'https://example.com/fox' },
-      { name: 'The Hen', area: 'Riverside', note: 'Cheap and cheerful.', mapUrl: 'https://example.com/hen' },
+      { name: 'The Fox', area: 'Old Town', note: 'Fancy and close.', mapUrl: 'https://example.com/fox', lat: 51.51, lng: -0.12 },
+      { name: 'The Hen', area: 'Riverside', note: 'Cheap and cheerful.', mapUrl: 'https://example.com/hen', lat: 51.52, lng: -0.09 },
     ],
+  },
+  map: {
+    label: 'Map of everything',
+    legend: { wedding: 'Party', hotel: 'Inns', home: 'Hosts' },
+    home: { name: 'Ada & Grace', detail: 'Hilltop', lat: 51.49, lng: -0.11 },
   },
 }
 
@@ -90,6 +100,30 @@ test('the hotels section comes after the RSVP link', () => {
   const rsvp = screen.getByRole('link', { name: 'Reply' })
   const section = screen.getByRole('region', { name: 'Places to sleep' })
   expect(rsvp.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+})
+
+test('the map marks events with a pin, the hosts and every hotel, each kind differently', () => {
+  render(<App site={sample} />)
+  const map = screen.getByRole('region', { name: 'Map of everything' })
+  expect(map.querySelectorAll('.map-pin')).toHaveLength(4)
+  expect(within(map).getByTitle('Dinner')).toHaveClass('map-pin-wedding')
+  expect(within(map).getByTitle('Ada & Grace')).toHaveClass('map-pin-home')
+  expect(within(map).getByTitle('The Fox')).toHaveClass('map-pin-hotel')
+  expect(within(map).getByTitle('The Hen')).toHaveClass('map-pin-hotel')
+  expect(within(map).queryByTitle('Picnic')).not.toBeInTheDocument()
+})
+
+test('the map has a legend naming each kind of marker', () => {
+  render(<App site={sample} />)
+  const section = screen.getByRole('region', { name: 'Places to sleep' })
+  for (const name of ['Party', 'Inns', 'Hosts']) {
+    expect(within(section).getByText(name)).toBeInTheDocument()
+  }
+})
+
+test('the real content never puts a street address on the home marker', () => {
+  const home = content.map.home
+  expect(JSON.stringify(home ?? {})).not.toMatch(/\d{3,}\s+\w+/)
 })
 
 test('with no site given, the page shows the real content', () => {

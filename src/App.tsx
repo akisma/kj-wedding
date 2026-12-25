@@ -1,8 +1,25 @@
+import { useMemo } from 'react'
 import couple1600 from './assets/couple-1600.jpg'
 import couple800 from './assets/couple-800.jpg'
 import { content, type SiteContent } from './content'
+import PlacesMap, { type Pin } from './PlacesMap'
+
+function pinsFor(site: SiteContent): Pin[] {
+  const pins: Pin[] = []
+  for (const event of site.events) {
+    if (event.pin) {
+      pins.push({ kind: 'wedding', name: event.label, detail: event.location, lat: event.pin.lat, lng: event.pin.lng, url: event.pin.mapUrl })
+    }
+  }
+  if (site.map.home) pins.push({ kind: 'home', ...site.map.home })
+  for (const hotel of site.stay.hotels) {
+    pins.push({ kind: 'hotel', name: hotel.name, detail: hotel.area, lat: hotel.lat, lng: hotel.lng, url: hotel.mapUrl })
+  }
+  return pins
+}
 
 function App({ site = content }: { site?: SiteContent }) {
+  const pins = useMemo(() => pinsFor(site), [site])
   return (
     <div className="mx-auto min-h-svh max-w-xl bg-paper pb-16 text-center font-serif text-xl text-navy md:max-w-2xl md:pb-24 md:text-2xl">
       <header>
@@ -51,6 +68,8 @@ function App({ site = content }: { site?: SiteContent }) {
             {site.stay.heading}
           </h2>
           <p className="mx-auto mt-2 max-w-md italic opacity-80">{site.stay.intro}</p>
+
+          <PlacesMap pins={pins} label={site.map.label} linkLabel={site.stay.linkLabel} legend={site.map.legend} />
 
           <ul aria-label={site.stay.heading} className="mt-8 space-y-8">
             {site.stay.hotels.map((hotel) => (

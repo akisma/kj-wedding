@@ -8,3 +8,71 @@
   --font-serif: "Cormorant Garamond", Georgia, serif;
   --font-script: "Pinyon Script", cursive;
 }
+
+/* Map markers: navy for wedding places, blush for hotels, a ring for home. */
+.map-pin {
+  border-radius: 9999px;
+  box-shadow: 0 1px 4px rgb(31 42 68 / 0.35);
+}
+.map-pin-wedding {
+  background: var(--color-navy);
+  border: 3px solid var(--color-paper);
+}
+.map-pin-hotel {
+  background: var(--color-blush);
+  border: 2px solid var(--color-paper);
+}
+.map-pin-home {
+  background: var(--color-paper);
+  border: 3px solid var(--color-navy);
+}
+.map-pin-wedding::after,
+.map-pin-home::after {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  line-height: 1;
+}
+.map-pin-wedding::after {
+  content: "♥";
+  color: var(--color-paper);
+}
+.map-pin-key {
+  position: relative;
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  box-shadow: none;
+}
+.map-pin-key.map-pin-wedding { border-width: 2px; }
+.map-pin-key.map-pin-wedding::after { content: none; }
+.map-pin-key.map-pin-home { border-width: 2px; }
+.map-pin:focus-visible {
+  outline: 2px solid var(--color-navy);
+  outline-offset: 3px;
+}
+
+.leaflet-container {
+  font-family: var(--font-serif);
+  background: var(--color-paper);
+}
+.leaflet-popup-content-wrapper {
+  border-radius: 2px;
+  background: var(--color-paper);
+  color: var(--color-navy);
+}
+.leaflet-popup-tip { background: var(--color-paper); }
+.leaflet-popup-content { margin: 12px 16px; text-align: center; }
+.map-popup { display: grid; gap: 2px; font-size: 1rem; line-height: 1.25; }
+.map-popup strong { font-size: 1.15rem; font-weight: 500; }
+.map-popup a {
+  color: var(--color-navy);
+  font-style: italic;
+  text-decoration: underline;
+  text-decoration-color: var(--color-blush);
+  text-underline-offset: 3px;
+}
+/* Mute the street map so it sits quietly behind the markers. */
+.leaflet-tile-pane { filter: grayscale(0.85) sepia(0.18) contrast(0.92) brightness(1.04); }
