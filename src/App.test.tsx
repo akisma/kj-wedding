@@ -16,7 +16,18 @@ const sample: SiteContent = {
   ],
   note: 'Bring a sweater.',
   rsvp: { label: 'Reply', url: 'https://example.com/form' },
+  stay: {
+    heading: 'Places to sleep',
+    intro: 'Three inns we like.',
+    linkLabel: 'Show map',
+    hotels: [
+      { name: 'The Fox', area: 'Old Town', note: 'Fancy and close.', mapUrl: 'https://example.com/fox' },
+      { name: 'The Hen', area: 'Riverside', note: 'Cheap and cheerful.', mapUrl: 'https://example.com/hen' },
+    ],
+  },
 }
+
+const eventItems = () => within(screen.getByRole('list', { name: 'Events' })).getAllByRole('listitem')
 
 test('header shows the names and lead, without dates or venue', () => {
   render(<App site={sample} />)
@@ -29,7 +40,7 @@ test('header shows the names and lead, without dates or venue', () => {
 
 test('lists each event once with its date and location', () => {
   render(<App site={sample} />)
-  const items = screen.getAllByRole('listitem')
+  const items = eventItems()
   expect(items).toHaveLength(2)
   expect(items[0]).toHaveTextContent('Picnic')
   expect(items[0]).toHaveTextContent('June 1, 2030')
@@ -40,7 +51,7 @@ test('lists each event once with its date and location', () => {
 
 test('an event without a location renders only its label and date', () => {
   render(<App site={sample} />)
-  const [picnic, dinner] = screen.getAllByRole('listitem')
+  const [picnic, dinner] = eventItems()
   expect(picnic.children).toHaveLength(2)
   expect(dinner.children).toHaveLength(3)
 })
@@ -59,6 +70,28 @@ test('shows the photo with alt text and the note', () => {
   expect(screen.getByText('Bring a sweater.')).toBeInTheDocument()
 })
 
+test('the hotels section lists each hotel with its area, note and map link', () => {
+  render(<App site={sample} />)
+  const section = screen.getByRole('region', { name: 'Places to sleep' })
+  expect(within(section).getByText('Three inns we like.')).toBeInTheDocument()
+  const items = within(section).getAllByRole('listitem')
+  expect(items).toHaveLength(2)
+  expect(items[0]).toHaveTextContent('The Fox')
+  expect(items[0]).toHaveTextContent('Old Town')
+  expect(items[0]).toHaveTextContent('Fancy and close.')
+  const link = within(items[1]).getByRole('link', { name: 'Show map: The Hen' })
+  expect(link).toHaveAttribute('href', 'https://example.com/hen')
+  expect(link).toHaveAttribute('target', '_blank')
+  expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+})
+
+test('the hotels section comes after the RSVP link', () => {
+  render(<App site={sample} />)
+  const rsvp = screen.getByRole('link', { name: 'Reply' })
+  const section = screen.getByRole('region', { name: 'Places to sleep' })
+  expect(rsvp.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+})
+
 test('with no site given, the page shows the real content', () => {
   render(<App />)
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(content.names)
@@ -71,6 +104,12 @@ test('the real content is complete and the RSVP link is a Google Form', () => {
   for (const event of content.events) {
     expect(event.label).not.toBe('')
     expect(event.date).not.toBe('')
+  }
+  expect(content.stay.hotels.length).toBeGreaterThan(0)
+  for (const hotel of content.stay.hotels) {
+    expect(hotel.name).not.toBe('')
+    expect(hotel.area).not.toBe('')
+    expect(hotel.mapUrl).toMatch(/^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=\S+$/)
   }
   expect(content.rsvp.url).toMatch(/^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]{20,}\/viewform$/)
 })

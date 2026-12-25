@@ -24,7 +24,7 @@ function App({ site = content }: { site?: SiteContent }) {
       <main className="px-6">
         <div className="mx-auto my-7 h-px w-12 bg-blush" />
 
-        <ul className="space-y-6">
+        <ul aria-label="Events" className="space-y-6">
           {site.events.map((event) => (
             <li key={event.label}>
               <span className="block text-sm tracking-[0.18em] uppercase md:text-base">{event.label}</span>
@@ -44,6 +44,35 @@ function App({ site = content }: { site?: SiteContent }) {
         >
           {site.rsvp.label}
         </a>
+
+        <section aria-labelledby="stay-heading" className="mt-16 md:mt-20">
+          <div className="mx-auto mb-7 h-px w-12 bg-blush" />
+          <h2 id="stay-heading" className="text-sm tracking-[0.18em] uppercase md:text-base">
+            {site.stay.heading}
+          </h2>
+          <p className="mx-auto mt-2 max-w-md italic opacity-80">{site.stay.intro}</p>
+
+          <ul aria-label={site.stay.heading} className="mt-8 space-y-8">
+            {site.stay.hotels.map((hotel) => (
+              <li key={hotel.name}>
+                <span className="block text-2xl font-medium md:text-3xl">{hotel.name}</span>
+                <span className="mt-1 block text-xs tracking-[0.18em] text-blush-deep uppercase md:text-sm">
+                  {hotel.area}
+                </span>
+                <span className="mx-auto mt-2 block max-w-sm leading-snug">{hotel.note}</span>
+                <a
+                  href={hotel.mapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${site.stay.linkLabel}: ${hotel.name}`}
+                  className="mt-2 inline-block text-base italic underline decoration-blush decoration-1 underline-offset-4 transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy md:text-lg"
+                >
+                  {site.stay.linkLabel} <span aria-hidden="true">→</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
       </main>
     </div>
   )
