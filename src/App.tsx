@@ -62,6 +62,19 @@ function App({ site = content }: { site?: SiteContent }) {
           {site.rsvp.label}
         </a>
 
+        <section aria-labelledby="attire-heading" className="mt-16 md:mt-20">
+          <div className="mx-auto mb-7 h-px w-12 bg-blush" />
+          <h2 id="attire-heading" className="text-sm tracking-[0.18em] uppercase md:text-base">
+            {site.attire.heading}
+          </h2>
+          <p className="mt-2 text-2xl font-medium md:text-3xl">{site.attire.lead}</p>
+          {site.attire.paragraphs.map((text) => (
+            <p key={text} className="mx-auto mt-4 max-w-md leading-snug">
+              {text}
+            </p>
+          ))}
+        </section>
+
         <section aria-labelledby="stay-heading" className="mt-16 md:mt-20">
           <div className="mx-auto mb-7 h-px w-12 bg-blush" />
           <h2 id="stay-heading" className="text-sm tracking-[0.18em] uppercase md:text-base">

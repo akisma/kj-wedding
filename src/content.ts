@@ -26,6 +26,7 @@ export interface SiteContent {
   events: WeddingEvent[]
   note: string
   rsvp: { label: string; url: string }
+  attire: { heading: string; lead: string; paragraphs: string[] }
   stay: { heading: string; intro: string; websiteLabel: string; linkLabel: string; hotels: Hotel[] }
   map: {
     label: string
@@ -69,6 +70,14 @@ export const content: SiteContent = {
   rsvp: {
     label: 'RSVP',
     url: 'https://docs.google.com/forms/d/e/1FAIpQLSfrWGsr7PeahjrNaB7Ew9JtQsZLWcTtw163108XhrFjM_4yig/viewform',
+  },
+  attire: {
+    heading: 'What should I wear?',
+    lead: 'Semi-formal',
+    paragraphs: [
+      'We invite you to feel inspired by our garden wedding and the beautiful camellia and azalea blooms that will be our backdrop. You’re encouraged to wear bright colors and florals. However, wear what makes you happy!',
+      'The weather could be sunny and 90 degrees or cold and rainy, so bring layers and an umbrella.',
+    ],
   },
   stay: {
     heading: 'Where to stay',

@@ -21,6 +21,7 @@ const sample: SiteContent = {
   ],
   note: 'Bring a sweater.',
   rsvp: { label: 'Reply', url: 'https://example.com/form' },
+  attire: { heading: 'What to put on', lead: 'Fancy-ish', paragraphs: ['Wear a hat.', 'Bring a coat.'] },
   stay: {
     heading: 'Places to sleep',
     intro: 'Three inns we like.',
@@ -95,6 +96,16 @@ test('the hotels section lists each hotel with its area, note and map link', () 
   expect(link).toHaveAttribute('href', 'https://example.com/hen')
   expect(link).toHaveAttribute('target', '_blank')
   expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+})
+
+test('the attire section shows its heading, dress code and every paragraph, before the hotels', () => {
+  render(<App site={sample} />)
+  const section = screen.getByRole('region', { name: 'What to put on' })
+  expect(within(section).getByText('Fancy-ish')).toBeInTheDocument()
+  expect(within(section).getByText('Wear a hat.')).toBeInTheDocument()
+  expect(within(section).getByText('Bring a coat.')).toBeInTheDocument()
+  const hotels = screen.getByRole('region', { name: 'Places to sleep' })
+  expect(section.compareDocumentPosition(hotels) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 })
 
 test('each hotel links to its own website in a new tab', () => {
