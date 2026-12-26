@@ -69,7 +69,7 @@ function App({ site = content }: { site?: SiteContent }) {
           </h2>
           <p className="mx-auto mt-2 max-w-md italic opacity-80">{site.stay.intro}</p>
 
-          <PlacesMap pins={pins} label={site.map.label} linkLabel={site.stay.linkLabel} legend={site.map.legend} />
+          <PlacesMap pins={pins} label={site.map.label} linkLabel={site.map.directionsLabel} legend={site.map.legend} />
 
           <ul aria-label={site.stay.heading} className="mt-8 space-y-8">
             {site.stay.hotels.map((hotel) => (
@@ -79,15 +79,27 @@ function App({ site = content }: { site?: SiteContent }) {
                   {hotel.area}
                 </span>
                 <span className="mx-auto mt-2 block max-w-sm leading-snug">{hotel.note}</span>
-                <a
-                  href={hotel.mapUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${site.stay.linkLabel}: ${hotel.name}`}
-                  className="mt-2 inline-block text-base italic underline decoration-blush decoration-1 underline-offset-4 transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy md:text-lg"
-                >
-                  {site.stay.linkLabel} <span aria-hidden="true">→</span>
-                </a>
+                <span className="mt-2 flex items-baseline justify-center gap-4">
+                  <a
+                    href={hotel.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${site.stay.websiteLabel}: ${hotel.name}`}
+                    className="text-base italic underline decoration-blush decoration-1 underline-offset-4 transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy md:text-lg"
+                  >
+                    {site.stay.websiteLabel} <span aria-hidden="true">→</span>
+                  </a>
+                  <span aria-hidden="true" className="text-blush">·</span>
+                  <a
+                    href={hotel.mapUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${site.stay.linkLabel}: ${hotel.name}`}
+                    className="text-base italic underline decoration-blush decoration-1 underline-offset-4 transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy md:text-lg"
+                  >
+                    {site.stay.linkLabel}
+                  </a>
+                </span>
               </li>
             ))}
           </ul>

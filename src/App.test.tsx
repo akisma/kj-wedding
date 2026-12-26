@@ -24,14 +24,16 @@ const sample: SiteContent = {
   stay: {
     heading: 'Places to sleep',
     intro: 'Three inns we like.',
+    websiteLabel: 'Site',
     linkLabel: 'Show map',
     hotels: [
-      { name: 'The Fox', area: 'Old Town', note: 'Fancy and close.', mapUrl: 'https://example.com/fox', lat: 51.51, lng: -0.12 },
-      { name: 'The Hen', area: 'Riverside', note: 'Cheap and cheerful.', mapUrl: 'https://example.com/hen', lat: 51.52, lng: -0.09 },
+      { name: 'The Fox', area: 'Old Town', note: 'Fancy and close.', website: 'https://fox.example.com', mapUrl: 'https://example.com/fox', lat: 51.51, lng: -0.12 },
+      { name: 'The Hen', area: 'Riverside', note: 'Cheap and cheerful.', website: 'https://hen.example.com', mapUrl: 'https://example.com/hen', lat: 51.52, lng: -0.09 },
     ],
   },
   map: {
     label: 'Map of everything',
+    directionsLabel: 'Directions',
     legend: { wedding: 'Party', hotel: 'Inns', home: 'Hosts' },
     home: { name: 'Ada & Grace', detail: 'Hilltop', lat: 51.49, lng: -0.11 },
   },
@@ -95,6 +97,14 @@ test('the hotels section lists each hotel with its area, note and map link', () 
   expect(link).toHaveAttribute('rel', 'noopener noreferrer')
 })
 
+test('each hotel links to its own website in a new tab', () => {
+  render(<App site={sample} />)
+  const link = screen.getByRole('link', { name: 'Site: The Fox' })
+  expect(link).toHaveAttribute('href', 'https://fox.example.com')
+  expect(link).toHaveAttribute('target', '_blank')
+  expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+})
+
 test('the hotels section comes after the RSVP link', () => {
   render(<App site={sample} />)
   const rsvp = screen.getByRole('link', { name: 'Reply' })
@@ -143,6 +153,7 @@ test('the real content is complete and the RSVP link is a Google Form', () => {
   for (const hotel of content.stay.hotels) {
     expect(hotel.name).not.toBe('')
     expect(hotel.area).not.toBe('')
+    expect(hotel.website).toMatch(/^https:\/\/\S+$/)
     expect(hotel.mapUrl).toMatch(/^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=\S+$/)
   }
   expect(content.rsvp.url).toMatch(/^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]{20,}\/viewform$/)
